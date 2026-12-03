@@ -188,6 +188,17 @@ function renderStats() {
     { label: 'Kasa rezervi', value: fmtUsdt(s.reserve), cls: Number(s.reserve) >= 0 ? 'green' : 'red' },
     { label: 'Bekleyen ödeme', value: `${fmtInt(s.pending_count)} / ${fmtUsdt(s.pending_amount)}`, cls: 'gold' },
     { label: 'Bugün ödenen', value: fmtUsdt(s.paid_today), cls: '' },
+    {
+      label: 'Kullanıcı payı (ay)',
+      value: s.effective_user_share_month == null
+        ? 'Gelir girilmedi'
+        : `%${(Number(s.effective_user_share_month) * 100).toFixed(1)}`,
+      cls: s.effective_user_share_month == null
+        ? ''
+        : Number(s.effective_user_share_month) <= Number(s.target_user_share ?? 0.7)
+          ? 'green'
+          : 'red',
+    },
   ];
 
   $('statCards').innerHTML = cards.map((c) => `
@@ -217,6 +228,23 @@ function renderSystemStatus() {
     ['Bekleyen talep', `${fmtInt(s.pending_count)} adet / ${fmtUsdt(s.pending_amount)}`],
     ['Kasa rezervi', fmtUsdt(s.reserve)],
     ['Rezerv karşılama', coverage === null ? 'Bekleyen yok' : `${(coverage * 100).toFixed(0)}%`],
+    ['Hedef pay', 'Kullanıcı %70 / Platform %30'],
+    ['Aylık kullanıcı değeri', fmtUsdt(s.points_value_month)],
+    ['Aylık platform payı', fmtUsdt(s.platform_share_month)],
+    [
+      '70/30 hedef oranı',
+      s.target_points_per_usdt
+        ? `${fmtInt(s.target_points_per_usdt)} puan = 1 USDT`
+        : 'Gelir girilmedi',
+    ],
+    [
+      'Paylaşım durumu',
+      s.effective_user_share_month == null
+        ? 'Gelir girilmedi'
+        : Number(s.effective_user_share_month) <= Number(s.target_user_share ?? 0.7)
+          ? 'Güvenli'
+          : 'UYARI: %70 üstü',
+    ],
   ];
 
   $('systemStatus').innerHTML = rows.map(([k, v]) => `
