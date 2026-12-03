@@ -111,14 +111,13 @@ async function refreshAll() {
   if (loading) return;
   loading = true;
   try {
-    const [statsRes, payoutsRes, ledgerRes, auditRes, settingsRes, fpRes, fpBalanceRes] = await Promise.all([
+    const [statsRes, payoutsRes, ledgerRes, auditRes, settingsRes, fpRes] = await Promise.all([
       api('stats'),
       api('list_payouts', { status: currentFilter === 'all' ? null : currentFilter }),
       api('ledger'),
       api('audit_log', { limit: 50 }),
       api('get_settings'),
       api('faucetpay_status'),
-      api('faucetpay_balance'),
     ]);
 
     stats = statsRes.stats;
@@ -127,7 +126,6 @@ async function refreshAll() {
     audit = auditRes.audit || [];
     settings = settingsRes.settings;
     faucetpay = fpRes;
-    faucetpayBalance = fpBalanceRes;
 
     renderStats();
     renderSystemStatus();
@@ -136,6 +134,7 @@ async function refreshAll() {
     renderAudit();
     renderSettings();
     renderEnvBadge();
+    void refreshFaucetPayBalance();
   } catch (error) {
     console.error(error);
     const message = String(error?.message || '');
@@ -148,6 +147,15 @@ async function refreshAll() {
   } finally {
     loading = false;
   }
+}
+
+async function refreshFaucetPayBalance() {
+  try {
+    faucetpayBalance = await api('faucetpay_balance');
+  } catch (error) {
+    faucetpayBalance = null;
+  }
+  renderSystemStatus();
 }
 
 function renderEnvBadge() {
