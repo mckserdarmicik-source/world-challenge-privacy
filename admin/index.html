@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>WORLD CHALLENGE — Yönetim Paneli</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">WORLD <span>CHALLENGE</span></div>
+      <h1>Yönetim Paneli</h1>
+      <p class="muted">Kullanıcı, gelir, kasa ve ödeme taleplerini tek ekrandan takip et.</p>
+
+      <label for="email">E-posta</label>
+      <input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+
+      <label for="password">Şifre</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+
+      <button id="loginBtn" class="btn primary full">Giriş yap</button>
+      <button id="magicBtn" class="btn ghost full">E-posta ile giriş linki gönder</button>
+      <p id="loginMessage" class="message"></p>
+
+      <p class="muted small">Bu ekran yalnızca yetkili hesaplar içindir. Giriş bilgilerini kimseyle paylaşma.</p>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand small">WORLD <span>CHALLENGE</span></div>
+        <span class="badge" id="envBadge">Yükleniyor…</span>
+      </div>
+      <div class="topbar-right">
+        <span id="adminEmail" class="muted small"></span>
+        <button id="refreshBtn" class="btn ghost">Yenile</button>
+        <button id="logoutBtn" class="btn danger">Çıkış</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">Genel Bakış</button>
+      <button class="tab" data-tab="payouts">Ödeme Talepleri <span id="pendingBadge" class="pill hidden">0</span></button>
+      <button class="tab" data-tab="ledger">Kasa / Gelir</button>
+      <button class="tab" data-tab="settings">Ayarlar</button>
+      <button class="tab" data-tab="audit">İşlem Geçmişi</button>
+    </nav>
+
+    <main>
+      <section id="tab-overview" class="tab-panel active">
+        <div class="cards" id="statCards"></div>
+        <div class="grid two">
+          <div class="card">
+            <h2>Sistem durumu</h2>
+            <div id="systemStatus" class="status-list"></div>
+          </div>
+          <div class="card">
+            <h2>Hızlı not</h2>
+            <ul class="notes">
+              <li>Ödeme onayı vermeden önce kasadaki rezervi kontrol et.</li>
+              <li>Günlük toplam ödeme limiti aşılırsa yeni talepler bekler.</li>
+              <li>FaucetPay canlı mod kapalıysa onay sadece kayıt oluşturur; gerçek gönderim yapılmaz.</li>
+              <li>Reddedilen talep puanı otomatik iade eder.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-payouts" class="tab-panel">
+        <div class="section-head">
+          <h2>Ödeme Talepleri</h2>
+          <div class="filters" id="payoutFilters">
+            <button class="chip active" data-status="pending">Bekleyen</button>
+            <button class="chip" data-status="approved">Onaylanan</button>
+            <button class="chip" data-status="paid">Ödenen</button>
+            <button class="chip" data-status="rejected">Reddedilen</button>
+            <button class="chip" data-status="all">Tümü</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Kullanıcı</th>
+                <th>Tutar</th>
+                <th>Yöntem</th>
+                <th>Hedef</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="payoutRows"></tbody>
+          </table>
+          <p id="payoutEmpty" class="empty hidden">Bu filtrede kayıt yok.</p>
+        </div>
+      </section>
+
+      <section id="tab-ledger" class="tab-panel">
+        <div class="section-head">
+          <h2>Kasa / Gelir</h2>
+          <button id="revenueFormToggle" class="btn primary">Gelir Ekle</button>
+        </div>
+
+        <form id="revenueForm" class="card form hidden">
+          <div class="grid three">
+            <div>
+              <label for="revSource">Kaynak</label>
+              <select id="revSource">
+                <option value="admob">AdMob</option>
+                <option value="offerwall">Offerwall</option>
+                <option value="other">Diğer</option>
+              </select>
+            </div>
+            <div>
+              <label for="revAmount">Tutar (USDT)</label>
+              <input id="revAmount" type="number" min="0.01" step="0.01" placeholder="10.00">
+            </div>
+            <div>
+              <label for="revNote">Not</label>
+              <input id="revNote" type="text" placeholder="Örn. Kasım AdMob ödemesi">
+            </div>
+          </div>
+          <div class="grid two">
+            <div>
+              <label for="revStart">Dönem başlangıcı</label>
+              <input id="revStart" type="date">
+            </div>
+            <div>
+              <label for="revEnd">Dönem sonu</label>
+              <input id="revEnd" type="date">
+            </div>
+          </div>
+          <button class="btn primary" type="submit">Kaydet</button>
+        </form>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Kasa Hareketleri</h3>
+            <div class="table-wrap small">
+              <table>
+                <thead><tr><th>Tarih</th><th>Tür</th><th>Tutar</th><th>Not</th></tr></thead>
+                <tbody id="ledgerRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Gelir Kayıtları</h3>
+            <div class="table-wrap small">
+              <table>
+                <thead><tr><th>Tarih</th><th>Kaynak</th><th>Tutar</th><th>Dönem</th></tr></thead>
+                <tbody id="revenueRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel">
+        <div class="section-head">
+          <h2>Ayarlar</h2>
+        </div>
+        <form id="settingsForm" class="card form">
+          <div class="grid two">
+            <div>
+              <label for="setPoints">Kaç puan = 1 USDT</label>
+              <input id="setPoints" type="number" min="1" step="1" required>
+            </div>
+            <div>
+              <label for="setMin">Minimum çekim (USDT)</label>
+              <input id="setMin" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div>
+              <label for="setMaxUser">Kullanıcı başına günlük limit (USDT)</label>
+              <input id="setMaxUser" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div>
+              <label for="setMaxDaily">Toplam günlük ödeme limiti (USDT)</label>
+              <input id="setMaxDaily" type="number" min="0.01" step="0.01" required>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check"><input id="setPayouts" type="checkbox"> Ödemeler açık</label>
+            <label class="check"><input id="setFaucetpay" type="checkbox"> FaucetPay</label>
+            <label class="check"><input id="setTrc20" type="checkbox"> USDT TRC-20</label>
+            <label class="check"><input id="setSol" type="checkbox"> Solana</label>
+          </div>
+
+          <button class="btn primary" type="submit">Ayarları kaydet</button>
+          <p class="muted small">Ödemeler kapalıyken kullanıcılar yeni çekim talebi oluşturamaz.</p>
+        </form>
+      </section>
+
+      <section id="tab-audit" class="tab-panel">
+        <div class="section-head">
+          <h2>İşlem Geçmişi</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Yapan</th><th>İşlem</th><th>Hedef</th><th>Detay</th></tr></thead>
+            <tbody id="auditRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
