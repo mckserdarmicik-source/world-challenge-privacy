@@ -15,6 +15,7 @@ let payouts = [];
 let ledger = { ledger: [], revenue: [] };
 let audit = [];
 let faucetpay = null;
+let faucetpayBalance = null;
 let loading = false;
 
 function escapeHtml(value) {
@@ -110,13 +111,14 @@ async function refreshAll() {
   if (loading) return;
   loading = true;
   try {
-    const [statsRes, payoutsRes, ledgerRes, auditRes, settingsRes, fpRes] = await Promise.all([
+    const [statsRes, payoutsRes, ledgerRes, auditRes, settingsRes, fpRes, fpBalanceRes] = await Promise.all([
       api('stats'),
       api('list_payouts', { status: currentFilter === 'all' ? null : currentFilter }),
       api('ledger'),
       api('audit_log', { limit: 50 }),
       api('get_settings'),
       api('faucetpay_status'),
+      api('faucetpay_balance'),
     ]);
 
     stats = statsRes.stats;
@@ -125,6 +127,7 @@ async function refreshAll() {
     audit = auditRes.audit || [];
     settings = settingsRes.settings;
     faucetpay = fpRes;
+    faucetpayBalance = fpBalanceRes;
 
     renderStats();
     renderSystemStatus();
@@ -158,10 +161,10 @@ function renderEnvBadge() {
     badge.textContent = 'FaucetPay: anahtar yok';
     badge.className = 'badge test';
   } else if (faucetpay.live) {
-    badge.textContent = `FaucetPay: CANLI (${faucetpay.currency})`;
+    badge.textContent = `FaucetPay: CANLI (${faucetpay.currency}, ${faucetpay.version || 'v1'})`;
     badge.className = 'badge live';
   } else {
-    badge.textContent = `FaucetPay: TEST (${faucetpay.currency})`;
+    badge.textContent = `FaucetPay: TEST (${faucetpay.currency}, ${faucetpay.version || 'v1'})`;
     badge.className = 'badge test';
   }
 }
@@ -197,6 +200,12 @@ function renderSystemStatus() {
     ['Puan / 1 USDT', fmtInt(s.points_per_usdt)],
     ['Ödemeler', s.payouts_enabled ? 'Açık' : 'Kapalı'],
     ['FaucetPay', faucetpay?.live ? 'Canlı' : faucetpay?.configured ? 'Test modu' : 'Anahtar yok'],
+    [
+      'FaucetPay bakiyesi',
+      faucetpayBalance?.balance != null && faucetpay?.decimals
+        ? `${(Number(faucetpayBalance.balance) / 10 ** Number(faucetpay.decimals)).toFixed(2)} ${faucetpay.currency}`
+        : '—',
+    ],
     ['Bekleyen talep', `${fmtInt(s.pending_count)} adet / ${fmtUsdt(s.pending_amount)}`],
     ['Kasa rezervi', fmtUsdt(s.reserve)],
     ['Rezerv karşılama', coverage === null ? 'Bekleyen yok' : `${(coverage * 100).toFixed(0)}%`],
