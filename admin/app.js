@@ -135,7 +135,13 @@ async function refreshAll() {
     renderEnvBadge();
   } catch (error) {
     console.error(error);
-    toast(error.message, 'error');
+    const message = String(error?.message || '');
+    if (message.toLowerCase().includes('not an admin')) {
+      await sb.auth.signOut();
+      showLogin('Bu hesap yönetici olarak tanımlı değil.');
+      return;
+    }
+    toast(message || 'Veriler yüklenemedi.', 'error');
   } finally {
     loading = false;
   }
