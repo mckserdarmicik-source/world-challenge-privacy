@@ -419,6 +419,24 @@ function bindEvents() {
     $('revenueForm').classList.toggle('hidden');
   });
 
+  $('topupBtn').addEventListener('click', async () => {
+    const amountRaw = prompt('Kasaya eklenecek tutar (USDT):');
+    if (amountRaw === null) return;
+    const amount = Number(amountRaw.replace(',', '.'));
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast('Geçerli bir tutar gir.', 'error');
+      return;
+    }
+    const note = prompt('Not (opsiyonel):') ?? '';
+    try {
+      await api('topup_reserve', { amountUsdt: amount, note });
+      toast('Kasa bakiyesi güncellendi.', 'success');
+      await refreshAll();
+    } catch (error) {
+      toast(error.message, 'error');
+    }
+  });
+
   $('revenueForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const amount = Number($('revAmount').value);
