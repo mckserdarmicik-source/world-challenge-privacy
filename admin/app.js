@@ -108,7 +108,7 @@ async function api(action, payload = {}) {
 }
 
 async function refreshAll() {
-  if (loading) return;
+  if (loading || !session) return;
   loading = true;
   try {
     const [statsRes, payoutsRes, ledgerRes, auditRes, settingsRes, fpRes] = await Promise.all([
